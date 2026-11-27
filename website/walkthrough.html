@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interactive Project Walkthrough — Fast-WCS</title>
+  <link rel="stylesheet" href="style.css?v=4.0">
+  <style>
+    /* Walkthrough Page Styling */
+    .walkthrough-wrapper {
+      max-width: 1280px;
+      width: 92%;
+      margin: 24px auto 60px auto;
+    }
+
+    /* Top Walkthrough Toolbar */
+    .walkthrough-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--paper-raised);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 16px rgba(27,25,23,0.04);
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .slide-badge {
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--maroon-dark);
+      background: var(--maroon-wash);
+      padding: 4px 12px;
+      border-radius: 20px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .slide-title-preview {
+      font-family: var(--sans);
+      font-weight: 600;
+      font-size: 15px;
+      color: var(--ink);
+    }
+
+    .toolbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-slide {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 13.5px;
+      font-weight: 500;
+      padding: 7px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+    .btn-slide:hover:not(:disabled) {
+      background: var(--slate-wash);
+      border-color: var(--slate);
+      transform: translateY(-1px);
+    }
+    .btn-slide:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .btn-slide-primary {
+      background: var(--maroon);
+      color: #fff;
+      border-color: var(--maroon-dark);
+    }
+    .btn-slide-primary:hover:not(:disabled) {
+      background: var(--maroon-dark);
+      border-color: var(--maroon-dark);
+      color: #fff;
+    }
+
+    /* Progress Bar */
+    .slide-progress-bar {
+      height: 4px;
+      background: var(--line);
+      border-radius: 2px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+    .slide-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--maroon), #c53030);
+      width: 8.33%;
+      transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Slide Deck Viewport */
+    .slide-deck {
+      position: relative;
+      background: var(--paper-raised);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      min-height: 640px;
+      padding: 44px 52px;
+      box-shadow: 0 16px 40px -8px rgba(27,25,23,0.08);
+      overflow: hidden;
+    }
+
+    /* Individual Slide Card */
+    .slide {
+      display: none;
+      animation: slideFadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .slide.active {
+      display: block;
+    }
+
+    @keyframes slideFadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .slide-header {
+      margin-bottom: 28px;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 16px;
+    }
+    .slide-category {
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--maroon);
+      margin-bottom: 4px;
+    }
+    .slide-heading {
+      font-family: var(--serif);
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.25;
+      margin: 0 0 6px 0;
+    }
+    .slide-subheading {
+      font-family: var(--sans);
+      font-size: 15.5px;
+      color: var(--ink-soft);
+      line-height: 1.5;
+      margin: 0;
+    }
+
+    /* Two-column slide layout */
+    .slide-grid-2col {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 36px;
+      align-items: start;
+    }
+
+    .slide-card-panel {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 24px 28px;
+    }
+
+    .slide-card-panel h4 {
+      font-family: var(--sans);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 0 0 12px 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .slide-card-panel p {
+      font-size: 15px;
+      line-height: 1.6;
+      color: var(--ink-soft);
+      margin: 0 0 12px 0;
+    }
+
+    .feature-list {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 16px 0;
+    }
+    .feature-list li {
+      font-family: var(--sans);
+      font-size: 14.5px;
+      color: var(--ink);
+      padding: 8px 0;
+      border-bottom: 1px dashed var(--line);
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+    .feature-list li:last-child {
+      border-bottom: none;
+    }
+    .feature-list li strong {
+      color: var(--maroon-dark);
+      font-weight: 600;
+    }
+
+    /* Visual Preview Box */
+    .slide-visual-box {
+      background: #ffffff;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 2px 6px rgba(0,0,0,0.02);
+    }
+    .slide-visual-box img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 8px;
+      object-fit: contain;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.06);
+    }
+    .visual-caption {
+      font-family: var(--sans);
+      font-size: 12px;
+      color: var(--ink-soft);
+      margin-top: 10px;
+      text-align: center;
+      font-style: italic;
+    }
+
+    /* Metric callouts */
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin: 20px 0;
+    }
+    .metric-card {
+      background: var(--paper-raised);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px 16px;
+      text-align: center;
+    }
+    .metric-val {
+      font-family: var(--sans);
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--maroon);
+      line-height: 1.1;
+    }
+    .metric-lbl {
+      font-family: var(--sans);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-soft);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-top: 4px;
+    }
+
+    /* Formula Box */
+    .formula-callout {
+      background: #FAF8F5;
+      border-left: 4px solid var(--maroon);
+      padding: 12px 18px;
+      margin: 16px 0;
+      border-radius: 0 8px 8px 0;
+      font-family: monospace;
+      font-size: 14.5px;
+      color: var(--ink);
+    }
+
+    /* Thumbnail Dots Bar */
+    .slide-dots-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 24px;
+    }
+    .slide-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--line);
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      padding: 0;
+    }
+    .slide-dot:hover {
+      background: var(--slate);
+      transform: scale(1.2);
+    }
+    .slide-dot.active {
+      background: var(--maroon);
+      width: 28px;
+      border-radius: 6px;
+    }
+
+    /* Keyboard shortcut helper */
+    .kb-helper {
+      font-family: var(--sans);
+      font-size: 12px;
+      color: var(--ink-soft);
+      text-align: center;
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .kb-key {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 2px 7px;
+      font-weight: 600;
+      font-size: 11px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+    }
+
+    @media (max-width: 900px) {
+      .slide-grid-2col {
+        grid-template-columns: 1fr;
+      }
+      .slide-deck {
+        padding: 24px 20px;
+      }
+      .slide-heading {
+        font-size: 24px;
+      }
+      .metric-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<!-- SITE HEADER -->
+<header class="site-header">
+  <div class="nav-inner">
+    <a class="brand" href="index.html">Fast-WCS <small>· Final Year Research</small></a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="walkthrough.html" aria-current="page">Walkthrough</a></li>
+      <li class="nav-item dropdown">
+        <button class="dropdown-toggle" aria-expanded="false" aria-haspopup="true">
+          Domains
+          <svg class="chevron-icon" viewBox="0 0 12 12" fill="none">
+            <path d="M2.5 4.5L6 8L9.5 4.5" stroke="currentColor"/>
+          </svg>
+        </button>
+        <div class="dropdown-menu">
+          <div class="dropdown-header">Interactive Benchmarks & Domain Suites</div>
+          <a href="molecular3d.html" class="dropdown-item">
+            <span class="dropdown-icon">🧬</span>
+            <div class="dropdown-content">
+              <span class="dropdown-title">3D Molecular Conformations</span>
+              <span class="dropdown-desc">Pharma conformer superposition via Kabsch SVD</span>
+            </div>
+          </a>
+          <a href="mapping.html" class="dropdown-item">
+            <span class="dropdown-icon">🕸️</span>
+            <div class="dropdown-content">
+              <span class="dropdown-title">Synthetic Relational Graphs</span>
+              <span class="dropdown-desc">Ultra-scale sweeps (ER, BA, WS, Regular to N=10⁶)</span>
+            </div>
+          </a>
+          <a href="imagesift.html" class="dropdown-item">
+            <span class="dropdown-icon">🖼️</span>
+            <div class="dropdown-content">
+              <span class="dropdown-title">Oxford Affine SIFT Keypoints</span>
+              <span class="dropdown-desc">Planar keypoint matching & Delaunay triangulation</span>
+            </div>
+          </a>
+          <a href="social.html" class="dropdown-item">
+            <span class="dropdown-icon">👥</span>
+            <div class="dropdown-content">
+              <span class="dropdown-title">Dynamic Social Networks</span>
+              <span class="dropdown-desc">SNAP CollegeMsg with Weisfeiler-Lehman (WL) tree prior</span>
+            </div>
+          </a>
+          <a href="connectome_explorer.html" class="dropdown-item">
+            <span class="dropdown-icon">🧠</span>
+            <div class="dropdown-content">
+              <span class="dropdown-title">Drosophila Whole-Brain Connectome</span>
+              <span class="dropdown-desc">Hemibrain vs FlyWire synaptic alignment (R²=0.94)</span>
+            </div>
+          </a>
+          <a href="mof.html" class="dropdown-item">
+            <span class="dropdown-icon">🔬</span>
+            <div class="dropdown-content">
+              <span class="dropdown-title">CoRE MOF 2019 Reticular Chemistry</span>
+              <span class="dropdown-desc">Continuous-to-discrete homotopy dynamics in crystal SBUs</span>
+            </div>
+          </a>
+          <div class="dropdown-divider"></div>
+          <a href="demo.html" class="dropdown-item dropdown-item-featured">
+            <span class="dropdown-icon">⚡</span>
+            <div class="dropdown-content">
+              <span class="dropdown-title">Live Terminal & Solver Workbench</span>
+              <span class="dropdown-desc">Interactive execution console & multi-algorithm comparisons</span>
+            </div>
+          </a>
+        </div>
+      </li>
+      <li><a href="methodology.html">Methodology</a></li>
+      <li><a href="docs.html">Documentation</a></li>
+      <li><a href="progress.html">Progress</a></li>
+      <li><a href="team.html">Team</a></li>
+    </ul>
+    <a class="gh-btn" href="https://github.com/Efficient-3D-Kernels/Efficient-3D-Kernels-for-molecular-property-prediction" target="_blank" rel="noopener">View on GitHub</a>
+  </div>
+</header>
+
+<!-- WALKTHROUGH MAIN CONTAINER -->
+<main class="walkthrough-wrapper">
+
+  <!-- TOP TOOLBAR -->
+  <div class="walkthrough-toolbar">
+    <div class="toolbar-left">
+      <span class="slide-badge" id="slideBadge">Slide 01 / 12</span>
+      <span class="slide-title-preview" id="slideTitlePreview">Fast-WCS Project Overview & Final Year Thesis</span>
+    </div>
+    <div class="toolbar-controls">
+      <button class="btn-slide" id="btnPrev" onclick="navigateSlide(-1)" title="Previous Slide (Left Arrow)">← Prev</button>
+      <button class="btn-slide btn-slide-primary" id="btnNext" onclick="navigateSlide(1)" title="Next Slide (Right Arrow / Space)">Next →</button>
+      <button class="btn-slide" id="btnAutoplay" onclick="toggleAutoplay()" title="Toggle Auto-Play Slides">▶ Play</button>
+      <button class="btn-slide" onclick="toggleFullscreen()" title="Toggle Fullscreen (F)">⛶ Fullscreen</button>
+    </div>
+  </div>
+
+  <!-- PROGRESS BAR -->
+  <div class="slide-progress-bar">
+    <div class="slide-progress-fill" id="progressFill"></div>
+  </div>
+
+  <!-- SLIDE DECK VIEWPORT -->
+  <div class="slide-deck" id="slideDeck">
+
+    <!-- SLIDE 1: TITLE & OVERVIEW -->
+    <div class="slide active" data-title="Fast-WCS Project Overview & Final Year Thesis">
+      <div class="slide-header">
+        <div class="slide-category">Final Year Project · Executive Overview</div>
+        <h2 class="slide-heading">Fast-WCS: Analytical Homotopy Framework for Scalable Attributed Graph Matching</h2>
+        <p class="slide-subheading">A unified, Level-3 BLAS Frank-Wolfe optimization engine delivering certified descent and exact-L partial bijection cardinality across physical, visual, and topological networks.</p>
+      </div>
+      <div class="slide-grid-2col">
+        <div class="slide-card-panel">
+          <h4>🎓 Research Affiliation & Authors</h4>
+          <p><strong>Department of Computer Science & Engineering</strong><br>Amrita School of Computing, Amrita Vishwa Vidyapeetham, Coimbatore, India.</p>
+          <ul class="feature-list">
+            <li><strong>Faculty Guide:</strong> Dr. T. Ramraj, Assistant Professor (Sl. Gd)</li>
+            <li><strong>Project Team:</strong> A.C. Sanhitha Reddy, Shaik Abdus Sattar, Geethika G. Nair, Meera J. Vaishnav</li>
+            <li><strong>Target Venue:</strong> Elsevier Journal of Computational Science (JoCS)</li>
+            <li><strong>Status:</strong> Complete 18-page camera-ready manuscript & multi-domain platform</li>
+          </ul>
+          <div class="metric-grid">
+            <div class="metric-card">
+              <div class="metric-val">O(N²)</div>
+              <div class="metric-lbl">Space Bound</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-val">12×–48×</div>
+              <div class="metric-lbl">Wall Acceleration</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-val">99.4%</div>
+              <div class="metric-lbl">Inlier Precision</div>
+            </div>
+          </div>
+        </div>
+        <div class="slide-visual-box">
+          <img src="figures/fastwcs_system_architecture.png" alt="Fast-WCS System Architecture" style="max-height: 400px;">
+          <div class="visual-caption">Figure 1: Fast-WCS 5-stage analytical homotopy architecture.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 2: THE O(N^4) MEMORY WALL -->
+    <div class="slide" data-title="The Core Problem & The O(N⁴) Memory Wall">
+      <div class="slide-header">
+        <div class="slide-category">Motivation & Mathematical Bottlenecks</div>
+        <h2 class="slide-heading">Breaking the Classical O(N⁴) Lawler Tensor Memory Wall</h2>
+        <p class="slide-subheading">Why traditional quadratic assignment problem (QAP) solvers crash on modern datasets and why cubic Frank-Wolfe algorithms hit local minima.</p>
+      </div>
+      <div class="slide-grid-2col">
+        <div class="slide-card-panel">
+          <h4>💥 The Combinatorial Catastrophe</h4>
+          <p>Classical attributed graph matching reformulates maximum common subgraph isomorphism as a 2nd-order Lawler tensor QAP: <code>max vec(X)ᵀ K vec(X)</code>.</p>
+          <ul class="feature-list">
+            <li><strong>Tensor Explosion:</strong> Affinity tensor <strong>K</strong> requires <code>(M·N)²</code> float64 elements.</li>
+            <li><strong>N = 150 Blowout:</strong> Tensor consumes <strong>4.06 GB RAM</strong>.</li>
+            <li><strong>N = 500 Crash:</strong> Exceeds <strong>1.04 Terabytes RAM</strong>, instantly crashing standard workstations.</li>
+            <li><strong>Cubic Scalability Trap:</strong> Existing GNCCP and FAQ methods require <code>O(N³)</code> time per step with matrix inversions.</li>
+            <li><strong>Fast-WCS Solution:</strong> Factorizes pairwise interactions directly via Level-3 BLAS matrix operations, strictly bounding peak memory to <strong>O(N²) (&lt; 4 MB at N=500)</strong>!</li>
+          </ul>
+        </div>
+        <div class="slide-visual-box">
+          <img src="figures/08_Pareto_Frontier_Clean.png" alt="Memory Wall and Pareto Frontier" style="max-height: 380px;">
+          <div class="visual-caption">Figure 2: Memory Wall breakdown (O(N⁴) vs O(N²)) and Asymptotic Runtime Scaling.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 3: SYSTEM ARCHITECTURE & PIPELINE -->
+    <div class="slide" data-title="System Architecture & The 5-Stage Pipeline">
+      <div class="slide-header">
+        <div class="slide-category">Algorithmic Formulation</div>
+        <h2 class="slide-heading">The Fast-WCS 5-Stage Analytical Pipeline</h2>
+        <p class="slide-subheading">From raw heterogeneous graph inputs to certified integer permutation matrices without constructing full Kronecker tensors.</p>
+      </div>
+      <div class="slide-grid-2col">
+        <div class="slide-card-panel">
+          <h4>⚙️ End-to-End Workflow Stages</h4>
+          <ul class="feature-list">
+            <li><strong>Stage 1: Multi-Modal Preprocessing:</strong> Constructs topological adjacency <code>A_G, A_H</code> and domain-specific feature affinity matrix <code>C</code> (Weisfeiler-Lehman, SIFT, or 3D coordinates).</li>
+            <li><strong>Stage 2: Homotopy Convex Embedding:</strong> Continuous continuation parameter <code>ζ</code> smoothly deforms concave QAP into a convex relaxation surface.</li>
+            <li><strong>Stage 3: Exact-L Hungarian Linear Oracle:</strong> Evaluates marginal gradient cost matrix and solves exact-L assignment corner via Level-3 BLAS.</li>
+            <li><strong>Stage 4: Closed-Form Cardano Quartic Line Search:</strong> Computes the exact analytical step size <code>α*</code> in O(1) time without numerical grid search.</li>
+            <li><strong>Stage 5: Discrete Integer Projection:</strong> Hungarian post-processing guarantees exact partial bijection cardinality.</li>
+          </ul>
+        </div>
+        <div class="slide-visual-box">
+          <img src="figures/fastwcs_system_architecture.png" alt="System Pipeline" style="max-height: 380px;">
+          <div class="visual-caption">Full 5-Stage Fast-WCS Architecture Diagram.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 4: CARDANO ANALYTICAL LINE SEARCH -->
+    <div class="slide" data-title="Cardano Closed-Form Quartic Line Search">
+      <div class="slide-header">
+        <div class="slide-category">Mathematical Innovation</div>
+        <h2 class="slide-heading">Exact O(1) Line Search via Cardano's Analytical Cubic Solver</h2>
+        <p class="slide-subheading">Replacing slow iterative Armijo line searches with exact algebraic root finding of the 4th-order homotopy gradient polynomial.</p>
+      </div>
+      <div class="slide-grid-2col">
+        <div class="slide-card-panel">
+          <h4>📐 Mathematical Derivation</h4>
+          <p>Along search direction <code>D_t = Y* - X_t</code>, the 1D objective <code>f(α) = J_ζ(X_t + α D_t)</code> expands to a 4th-degree polynomial:</p>
+          <div class="formula-callout">
+            p(α) = c₄α⁴ + c₃α³ + c₂α² + c₁α + c₀<br>
+            p'(α) = 4c₄α³ + 3c₃α² + 2c₂α + c₁ = 0
+          </div>
+          <ul class="feature-list">
+            <li><strong>Zero Numerical Drift:</strong> Closed-form Cardano algebraic roots yield the exact global minimum on <code>[0, 1]</code>.</li>
+            <li><strong>4.8× Faster:</strong> Operates in strictly <strong>O(1)</strong> arithmetic operations, eliminating costly function evaluations.</li>
+            <li><strong>Certified Descent:</strong> Guarantees strictly negative directional derivative <code>⟨∇J_ζ, D_t⟩ &lt; 0</code> at every Frank-Wolfe step.</li>
+          </ul>
+        </div>
+        <div class="slide-visual-box">
+          <img src="figures/05_Cardano_Quartic_Clean.png" alt="Cardano Quartic Line Search" style="max-height: 380px;">
+          <div class="visual-caption">Figure 3: Cardano O(1) closed-form solver vs. Golden-Section search latency.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 5: DOMAIN 1 - SYNTHETIC GRAPHS -->
+    <div class="slide" data-title="Domain 1 — Ultra-Scale Synthetic Relational Graphs">
+      <div class="slide-header">
+        <div class="slide-category">Experimental Evaluation · Benchmark 1</div>
+        <h2 class="slide-heading">Domain 1: Ultra-Scale Synthetic Graph Sweeps (to N = 10⁶)</h2>
+        <p class="slide-subheading">Robustness and inlier precision across Erdős-Rényi, Barabási-Albert, Watts-Strogatz, and Regular network topologies.</p>
+      </div>
+      <div class="slide-grid-2col">
+        <div class="slide-card-panel">
+          <h4>🕸️ Synthetic Benchmark Highlights</h4>
+          <ul class="feature-list">
+            <li><strong>Scale:</strong> Tested across 1,400+ synthetic graph pairs spanning <code>N = 20</code> to <code>N = 10⁶</code> vertices.</li>
+            <li><strong>99.4% Inlier Precision:</strong> Recovers planted subgraphs with near-perfect accuracy under edge noise <code>σ = 0.05</code>.</li>
+            <li><strong>Structural Robustness:</strong> Retains 78.8% accuracy at high noise <code>σ = 0.15</code>, where classical GNCCP collapses to 65.6% and FAQ to 8.5%.</li>
+            <li><strong>Symmetry Breaking:</strong> Multi-start analytical continuation eliminates convergence to symmetric reflection traps.</li>
+          </ul>
+          <div class="metric-grid">
+            <div class="metric-card">
+              <div class="metric-val">10⁶</div>
+              <div class="metric-lbl">Max Graph Nodes</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-val">99.4%</div>
+              <div class="metric-lbl">Inlier Accuracy</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-val">1,400+</div>
+              <div class="metric-lbl">Benchmark Pairs</div>
+            </div>
+          </div>
+        </div>
+        <div class="slide-visual-box">
+          <img src="figures/02_Master_Benchmark_Overview_Clean.png" alt="Synthetic Benchmark Results" style="max-height: 380px;">
+          <div class="visual-caption">Figure 4: Synthetic benchmark accuracy under noise across four random network topologies.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 6: DOMAIN 2 - 3D MOLECULAR CONFORMATIONS -->
+    <div class="slide" data-title="Domain 2 — 3D Molecular Conformations & Kabsch SVD">
+      <div class="slide-header">
+        <div class="slide-category">Experimental Evaluation · Benchmark 2</div>
+        <h2 class="slide-heading">Domain 2: 3D Molecular Conformer Superposition & Kabsch SVD</h2>
+        <p class="slide-subheading">Superposing pharmaceutical drug candidates and active binding pockets under arbitrary SO(3) rotations and noise.</p>
+      </div>
+      <div class="slide-grid-2col">
+        <div class="slide-card-panel">
+          <h4>💊 Pharmaceutical Library Evaluation</h4>
+          <p>Evaluated on curated bioactive molecules: <em>Aspirin, Ibuprofen, Paracetamol, Caffeine, and Penicillin-G</em>.</p>
+          <ul class="feature-list">
+            <li><strong>Dual Optimization:</strong> Fast-WCS determines topological atom-to-atom bijection; Kabsch SVD finds exact SO(3) rotation and translation.</li>
+            <li><strong>Ultra-Low RMSD:</strong> Consistently achieves <strong>0.038 Å to 0.047 Å RMSD</strong>, accurately aligning complex chiral centers.</li>
+            <li><strong>Outlier Resilience:</strong> Preserves rigid core superposition even when solvent clutter atoms and structural distortions are injected.</li>
+          </ul>
+        </div>
+        <div class="slide-visual-box">
+          <img src="figures/03_Speedup_12x_to_48x_Clean.png" alt="3D Conformer Superposition" style="max-height: 380px;">
+          <div class="visual-caption">Figure 5: 3D Conformer Kabsch alignment before/after Fast-WCS matching.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 7: DOMAIN 3 - COMPUTER VISION SIFT KEYPOINTS -->
+    <div class="slide" data-title="Domain 3 — Oxford Affine Computer Vision Keypoints">
+      <div class="slide-header">
+        <div class="slide-category">Experimental Evaluation · Benchmark 3</div>
+        <h2 class="slide-heading">Domain 3: Oxford Affine Visual Keypoints & Delaunay Meshes</h2>
+        <p class="slide-subheading">Matching scale-invariant SIFT keypoints across viewpoint changes, blur, illumination shifts, and JPEG compression.</p>
+      </div>
+      <div class="slide-grid-2col">
+        <div class="slide-card-panel">
+          <h4>🖼️ Vision Pareto Dominance</h4>
+          <ul class="feature-list">
+            <li><strong>Dataset:</strong> Oxford Affine keypoint benchmark (Bark, Boat, Graffiti, Leuven, Trees, Wall).</li>
+            <li><strong>89.1% Matching Accuracy:</strong> Outperforms GNCCP RLX1F (75.6%), RRWM (80.5%), and Exact RLX1 (69.2%).</li>
+            <li><strong>16 ms Wall-Clock Latency:</strong> Executes <strong>12× to 107× faster</strong> than competing algorithms on Delaunay planar graphs.</li>
+            <li><strong>Optimal Frontier:</strong> Sits unequivocally on the top-left Pareto-optimal frontier of accuracy vs. latency.</li>
+          </ul>
+        </div>
+        <div class="slide-visual-box">
+          <img src="figures/06_Oxford_Affine_Clean.png" alt="Oxford Affine Vision Results" style="max-height: 380px;">
+          <div class="visual-caption">Figure 6: Oxford Affine accuracy vs. runtime Pareto frontier.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 8: DOMAIN 4 - SOCIAL NETWORKS (SNAP) -->
+    <div class="slide" data-title="Domain 4 — Stanford SNAP Dynamic Social Networks">
+      <div class="slide-header">
+        <div class="slide-category">Experimental Evaluation · Benchmark 4</div>
+        <h2 class="slide-heading">Domain 4: Dynamic Social Networks (Stanford SNAP CollegeMsg)</h2>
+        <p class="slide-subheading">De-anonymizing dynamic communication temporal subgraphs via Weisfeiler-Lehman (WL) tree-prior kernel embeddings.</p>
+      </div>
+      <div class="slide-grid-2col">
+        <div class="slide-card-panel">
+          <h4>👥 Social Network De-Anonymization</h4>
+          <p><strong>Dataset:</strong> Stanford SNAP CollegeMsg (1,899 users, 59,835 temporal communication interactions).</p>
+          <ul class="feature-list">
+            <li><strong>WL-Kernel Integration:</strong> Encodes 2-hop neighborhood structural degree multiset hashes directly into the affinity matrix <strong>C</strong>.</li>
+            <li><strong>100% Robustness:</strong> Retains <strong>100.0% matching accuracy</strong> up to 30% edge-flip perturbation noise!</li>
+            <li><strong>Baseline Breakdown:</strong> GNCCP collapses to 25.3% and SciPy FAQ to 18.7% under the same structural distortion.</li>
+          </ul>
+        </div>
+        <div class="slide-visual-box">
+          <img src="figures/08_Pareto_Frontier_Clean.png" alt="Social Network Benchmarks" style="max-height: 380px;">
+          <div class="visual-caption">Figure 7: SNAP CollegeMsg matching accuracy under severe edge-flip perturbations.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 9: DOMAIN 5 - DROSOPHILA CONNECTOME -->
+    <div class="slide" data-title="Domain 5 — Drosophila Whole-Brain Connectomics">
+      <div class="slide-header">
+        <div class="slide-category">Experimental Evaluation · Benchmark 5</div>
+        <h2 class="slide-heading">Domain 5: Drosophila Whole-Brain Connectomics Alignment</h2>
+        <p class="slide-subheading">Cross-hemispheric synaptic circuit alignment between Janelia Hemibrain and FlyWire FAFB whole-brain graphs.</p>
+      </div>
+      <div class="slide-grid-2col">
+        <div class="slide-card-panel">
+          <h4>🧠 Connectome Graph Matching</h4>
+          <p><strong>Datasets:</strong> Janelia Hemibrain (25k neurons, 20M synapses) vs. FlyWire Full Adult Female Brain (FAFB).</p>
+          <ul class="feature-list">
+            <li><strong>Circuits Aligned:</strong> Olfactory Projection Neurons (OPNs), Kenyon Cells (KCs), and Mushroom Body Output Neurons (MBONs).</li>
+            <li><strong>R² = 0.94 Correlation:</strong> Aligned neurons exhibit near-perfect pre- and post-synaptic degree correlation across both brains.</li>
+            <li><strong>Neurobiological Fidelity:</strong> Preserves verified cross-hemispheric bilateral sensory topologies without manual landmark pins.</li>
+          </ul>
+        </div>
+        <div class="slide-visual-box">
+          <img src="figures/04_Drosophila_Connectome_Clean.png" alt="Drosophila Connectome Results" style="max-height: 380px;">
+          <div class="visual-caption">Figure 8: Drosophila whole-brain synaptic degree preservation (R² = 0.94).</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 10: DOMAIN 6 - RETICULAR CHEMISTRY (MOF) -->
+    <div class="slide" data-title="Domain 6 — CoRE MOF 2019 Reticular Chemistry">
+      <div class="slide-header">
+        <div class="slide-category">Experimental Evaluation · Benchmark 6</div>
+        <h2 class="slide-heading">Domain 6: Reticular Chemistry: CoRE MOF 2019 Quantization</h2>
+        <p class="slide-subheading">Continuous-to-discrete homotopy dynamics and integer quantization in Metal-Organic Framework Secondary Building Units.</p>
+      </div>
+      <div class="slide-grid-2col">
+        <div class="slide-card-panel">
+          <h4>🔬 MOF Crystal Framework Analysis</h4>
+          <p><strong>Frameworks:</strong> CoRE MOF 2019 database (UiO-66, MOF-5 Secondary Building Units with Zr/Zn clusters and BDC linkers).</p>
+          <ul class="feature-list">
+            <li><strong>Homotopy Trajectory:</strong> Tracking continuation parameter <code>ζ from +1.00 → -1.00</code> visualizes continuous relaxation collapse to discrete corners.</li>
+            <li><strong>Inlier Concentration:</strong> Inlier atomic coordinates concentrate along the diagonal, confirming exact atom-type matching.</li>
+            <li><strong>Integer Projection:</strong> Guarantees 100% binary permutation matrices with zero fractional assignments in the final crystal SBU.</li>
+          </ul>
+        </div>
+        <div class="slide-visual-box">
+          <img src="figures/07_CoRE_MOF_2019_Clean.png" alt="CoRE MOF Quantization Dynamics" style="max-height: 380px;">
+          <div class="visual-caption">Figure 9: Continuous-to-discrete homotopy dynamics in CoRE MOF crystal SBUs.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 11: PARETO FRONTIER & COMPLEXITY -->
+    <div class="slide" data-title="Multi-Domain Pareto Optimal Frontier & Complexity">
+      <div class="slide-header">
+        <div class="slide-category">Synthesis & Global Complexity</div>
+        <h2 class="slide-heading">Empirical Space-Time Complexity & Pareto Frontier</h2>
+        <p class="slide-subheading">Unifying space-time bounds and empirical accuracy across all evaluated physical, visual, and network domains.</p>
+      </div>
+      <div class="slide-grid-2col">
+        <div class="slide-card-panel">
+          <h4>📊 Theoretical & Empirical Bounds Summary</h4>
+          <ul class="feature-list">
+            <li><strong>Memory Footprint:</strong> Strictly <code>O(N²)</code> vs. <code>O(N⁴)</code> for Lawler tensor algorithms (under 4 MB RAM at N=500).</li>
+            <li><strong>Computational Speed:</strong> <code>O(N²)</code> Level-3 BLAS gradient evaluation + <code>O(1)</code> Cardano line search vs. <code>O(N³)</code> Frank-Wolfe baselines.</li>
+            <li><strong>Wall-Clock Acceleration:</strong> <strong>12× to 48× faster</strong> across all 6 real-world benchmark domains.</li>
+            <li><strong>Global Convergence:</strong> Proven duality gap convergence <code>g_t → 0</code> certifying ε-stationary points.</li>
+          </ul>
+        </div>
+        <div class="slide-visual-box">
+          <img src="figures/08_Pareto_Frontier_Clean.png" alt="Pareto Optimal Frontier" style="max-height: 380px;">
+          <div class="visual-caption">Figure 10: Multi-domain accuracy vs. latency Pareto dominance.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 12: CONCLUSION & LIVE LINKS -->
+    <div class="slide" data-title="Conclusion, Deliverables & Interactive Explorers">
+      <div class="slide-header">
+        <div class="slide-category">Summary & Platform Launch</div>
+        <h2 class="slide-heading">Research Conclusion & Live Interactive Explorers</h2>
+        <p class="slide-subheading">Explore all real-world domain suites live in your browser or run algorithms via the interactive terminal workbench.</p>
+      </div>
+      <div class="slide-grid-2col">
+        <div class="slide-card-panel">
+          <h4>🏁 Final Year Project Deliverables</h4>
+          <p>Fast-WCS eliminates classical graph matching bottlenecks via analytical homotopy, achieving competitive results with SOTA methods available while providing superior speedups, certified descent, and guaranteed exact-L partial bijection cardinality.</p>
+          <ul class="feature-list">
+            <li><strong>Manuscript:</strong> 18-page single-column Elsevier JoCS format ready for submission.</li>
+            <li><strong>Interactive Suites:</strong> 6 specialized WebGL & D3 domain visualizers.</li>
+            <li><strong>Open Source Code:</strong> Complete repository with benchmarks and reproduction scripts.</li>
+          </ul>
+        </div>
+        <div class="slide-card-panel">
+          <h4>🚀 Interactive Domain Launchpad</h4>
+          <div style="display: flex; flex-direction: column; gap: 8px;">
+            <a href="molecular3d.html" class="btn-slide btn-slide-primary" style="justify-content: flex-start; text-decoration: none;">🧬 Launch 3D Molecular Conformations</a>
+            <a href="mapping.html" class="btn-slide" style="justify-content: flex-start; text-decoration: none;">🕸️ Launch Synthetic Relational Graphs</a>
+            <a href="imagesift.html" class="btn-slide" style="justify-content: flex-start; text-decoration: none;">🖼️ Launch Oxford SIFT Keypoint Explorer</a>
+            <a href="social.html" class="btn-slide" style="justify-content: flex-start; text-decoration: none;">👥 Launch SNAP Dynamic Social Networks</a>
+            <a href="connectome_explorer.html" class="btn-slide" style="justify-content: flex-start; text-decoration: none;">🧠 Launch Drosophila Brain Connectome</a>
+            <a href="mof.html" class="btn-slide" style="justify-content: flex-start; text-decoration: none;">🔬 Launch CoRE MOF 2019 Explorer</a>
+            <a href="demo.html" class="btn-slide" style="justify-content: flex-start; text-decoration: none; background: var(--maroon-wash); color: var(--maroon-dark); border-color: var(--maroon);">⚡ Launch Live Terminal & Workbench</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- THUMBNAIL DOTS -->
+  <div class="slide-dots-bar" id="dotsBar"></div>
+
+  <!-- KEYBOARD SHORTCUT HELPER -->
+  <div class="kb-helper">
+    <span>Navigation shortcuts:</span>
+    <span class="kb-key">←</span>
+    <span class="kb-key">→</span>
+    <span>or</span>
+    <span class="kb-key">Space</span>
+    <span>for slides ·</span>
+    <span class="kb-key">F</span>
+    <span>for fullscreen</span>
+  </div>
+
+</main>
+
+<!-- SCRIPT: SLIDE DECK ENGINE -->
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const totalSlides = slides.length;
+  let currentSlide = 0;
+  let autoplayInterval = null;
+
+  // Initialize dots
+  const dotsBar = document.getElementById('dotsBar');
+  slides.forEach((slide, idx) => {
+    const dot = document.createElement('button');
+    dot.className = 'slide-dot' + (idx === 0 ? ' active' : '');
+    dot.title = `Jump to Slide ${idx + 1}: ${slide.getAttribute('data-title')}`;
+    dot.onclick = () => showSlide(idx);
+    dotsBar.appendChild(dot);
+  });
+
+  function showSlide(index) {
+    if (index < 0) index = 0;
+    if (index >= totalSlides) index = totalSlides - 1;
+
+    slides[currentSlide].classList.remove('active');
+    document.querySelectorAll('.slide-dot')[currentSlide].classList.remove('active');
+
+    currentSlide = index;
+
+    slides[currentSlide].classList.add('active');
+    document.querySelectorAll('.slide-dot')[currentSlide].classList.add('active');
+
+    // Update toolbar text and badge
+    const slideNumber = String(currentSlide + 1).padStart(2, '0');
+    const totalCount = String(totalSlides).padStart(2, '0');
+    document.getElementById('slideBadge').textContent = `Slide ${slideNumber} / ${totalCount}`;
+    document.getElementById('slideTitlePreview').textContent = slides[currentSlide].getAttribute('data-title') || '';
+
+    // Update progress bar
+    const progressPercent = ((currentSlide + 1) / totalSlides) * 100;
+    document.getElementById('progressFill').style.width = `${progressPercent}%`;
+
+    // Update button states
+    document.getElementById('btnPrev').disabled = (currentSlide === 0);
+    document.getElementById('btnNext').disabled = (currentSlide === totalSlides - 1);
+  }
+
+  function navigateSlide(direction) {
+    showSlide(currentSlide + direction);
+  }
+
+  function toggleAutoplay() {
+    const btn = document.getElementById('btnAutoplay');
+    if (autoplayInterval) {
+      clearInterval(autoplayInterval);
+      autoplayInterval = null;
+      btn.textContent = '▶ Play';
+      btn.classList.remove('btn-slide-primary');
+    } else {
+      btn.textContent = '⏸ Pause';
+      btn.classList.add('btn-slide-primary');
+      autoplayInterval = setInterval(() => {
+        if (currentSlide < totalSlides - 1) {
+          navigateSlide(1);
+        } else {
+          showSlide(0);
+        }
+      }, 5500);
+    }
+  }
+
+  function toggleFullscreen() {
+    const deck = document.getElementById('slideDeck');
+    if (!document.fullscreenElement) {
+      deck.requestFullscreen().catch(err => alert(`Fullscreen error: ${err.message}`));
+    } else {
+      document.exitFullscreen();
+    }
+  }
+
+  // Keyboard navigation
+  document.addEventListener('keydown', (e) => {
+    // Ignore when focus is inside an input or textarea
+    if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+      e.preventDefault();
+      navigateSlide(1);
+    } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+      e.preventDefault();
+      navigateSlide(-1);
+    } else if (e.key === 'f' || e.key === 'F') {
+      toggleFullscreen();
+    } else if (e.key === 'Home') {
+      showSlide(0);
+    } else if (e.key === 'End') {
+      showSlide(totalSlides - 1);
+    }
+  });
+
+  // Initial setup
+  showSlide(0);
+</script>
+
+</body>
+</html>

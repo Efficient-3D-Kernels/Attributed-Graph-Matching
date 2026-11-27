@@ -68,6 +68,17 @@ def route_mapping():
     return send_from_directory(_THIS_DIR, 'mapping.html')
 
 @app.route('/social')
+@app.route('/walkthrough')
+@app.route('/walkthrough.html')
+def route_walkthrough():
+    return send_from_directory(_THIS_DIR, 'walkthrough.html')
+
+@app.route('/demo')
+@app.route('/demo.html')
+def route_demo():
+    return send_from_directory(_THIS_DIR, 'demo.html')
+
+@app.route('/social')
 @app.route('/social.html')
 def route_social():
     return send_from_directory(_THIS_DIR, 'social.html')
@@ -115,6 +126,12 @@ def route_figures(filename):
 # ======================================================================================
 # DYNAMIC JSON API ENDPOINTS
 # ======================================================================================
+
+@app.route('/api/all_domain_benchmarks', methods=['GET'])
+def api_all_domain_benchmarks():
+    """Returns precomputed multi-domain empirical benchmarks matrix."""
+    return send_from_directory(_THIS_DIR, 'all_domain_benchmark_results.json')
+
 
 @app.route('/api/get_molecules_list', methods=['GET'])
 def api_get_molecules_list():

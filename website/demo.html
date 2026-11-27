@@ -151,13 +151,72 @@
     <a class="brand" href="index.html">Fast-WCS <small>· Final Year Research</small></a>
     <ul class="nav-links">
       <li><a href="index.html">Home</a></li>
-      <li><a href="demo.html" aria-current="page">Live Terminal &amp; Demo</a></li>
-      <li><a href="mapping.html">3D Molecular Viewer &amp; Sweeps</a></li>
-      <li><a href="connectome_explorer.html">Connectome Explorer</a></li>
+      <li><a href="walkthrough.html">Walkthrough</a></li>
+      <li class="nav-item dropdown">
+        <button class="dropdown-toggle" style="color: var(--ink); border-bottom-color: var(--maroon);" aria-expanded="false" aria-haspopup="true">
+          Domains
+          <svg class="chevron-icon" viewBox="0 0 12 12" fill="none">
+            <path d="M2.5 4.5L6 8L9.5 4.5" stroke="currentColor"/>
+          </svg>
+        </button>
+        <div class="dropdown-menu">
+          <div class="dropdown-header">Interactive Benchmarks & Domain Suites</div>
+          <a href="molecular3d.html" class="dropdown-item">
+            <span class="dropdown-icon">🧬</span>
+            <div class="dropdown-content">
+              <span class="dropdown-title">3D Molecular Conformations</span>
+              <span class="dropdown-desc">Pharma conformer superposition via Kabsch SVD</span>
+            </div>
+          </a>
+          <a href="mapping.html" class="dropdown-item">
+            <span class="dropdown-icon">🕸️</span>
+            <div class="dropdown-content">
+              <span class="dropdown-title">Synthetic Relational Graphs</span>
+              <span class="dropdown-desc">Ultra-scale sweeps (ER, BA, WS, Regular to N=10⁶)</span>
+            </div>
+          </a>
+          <a href="imagesift.html" class="dropdown-item">
+            <span class="dropdown-icon">🖼️</span>
+            <div class="dropdown-content">
+              <span class="dropdown-title">Oxford Affine SIFT Keypoints</span>
+              <span class="dropdown-desc">Planar keypoint matching & Delaunay triangulation</span>
+            </div>
+          </a>
+          <a href="social.html" class="dropdown-item">
+            <span class="dropdown-icon">👥</span>
+            <div class="dropdown-content">
+              <span class="dropdown-title">Dynamic Social Networks</span>
+              <span class="dropdown-desc">SNAP CollegeMsg with Weisfeiler-Lehman (WL) tree prior</span>
+            </div>
+          </a>
+          <a href="connectome_explorer.html" class="dropdown-item">
+            <span class="dropdown-icon">🧠</span>
+            <div class="dropdown-content">
+              <span class="dropdown-title">Drosophila Whole-Brain Connectome</span>
+              <span class="dropdown-desc">Hemibrain vs FlyWire synaptic alignment (R²=0.94)</span>
+            </div>
+          </a>
+          <a href="mof.html" class="dropdown-item">
+            <span class="dropdown-icon">🔬</span>
+            <div class="dropdown-content">
+              <span class="dropdown-title">CoRE MOF 2019 Reticular Chemistry</span>
+              <span class="dropdown-desc">Continuous-to-discrete homotopy dynamics in crystal SBUs</span>
+            </div>
+          </a>
+          <div class="dropdown-divider"></div>
+          <a href="demo.html" class="dropdown-item dropdown-item-featured">
+            <span class="dropdown-icon">⚡</span>
+            <div class="dropdown-content">
+              <span class="dropdown-title">Live Terminal & Solver Workbench</span>
+              <span class="dropdown-desc">Interactive execution console & multi-algorithm comparisons</span>
+            </div>
+          </a>
+        </div>
+      </li>
       <li><a href="methodology.html">Methodology</a></li>
-      <li><a href="team.html">Team</a></li>
-      <li><a href="progress.html">Progress</a></li>
       <li><a href="docs.html">Documentation</a></li>
+      <li><a href="progress.html">Progress</a></li>
+      <li><a href="team.html">Team</a></li>
     </ul>
     <a class="gh-btn" href="https://github.com/Efficient-3D-Kernels/Efficient-3D-Kernels-for-molecular-property-prediction" target="_blank" rel="noopener">View on GitHub</a>
   </div>
@@ -374,7 +433,11 @@ window.addEventListener('DOMContentLoaded', async () => {
 // Load Precomputed Live CSV-backed JSON
 async function loadAllDomainBenchmarks() {
   try {
-    const res = await fetch('/api/all_domain_benchmarks');
+    let res = await fetch('/api/all_domain_benchmarks').catch(() => null);
+    if (!res || !res.ok) {
+      // Fallback to static precomputed JSON (e.g. on Vercel deployment)
+      res = await fetch('all_domain_benchmark_results.json');
+    }
     allBenchmarks = await res.json();
     console.log('[BENCHMARK] Loaded all domain benchmark data:', allBenchmarks);
   } catch (err) {

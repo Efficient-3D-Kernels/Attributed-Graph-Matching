@@ -849,12 +849,68 @@
     <a class="brand" href="index.html">Fast-WCS <small>· Final Year Research</small></a>
     <ul class="nav-links">
       <li><a href="index.html">Home</a></li>
-      <li><a href="molecular3d.html">3D Molecular Sweeps</a></li>
-      <li><a href="mapping.html" aria-current="page">Synthetic Graphs</a></li>
-      <li><a href="imagesift.html">SIFT Keypoints</a></li>
-      <li><a href="social.html">Social Networks</a></li>
-      <li><a href="connectome_explorer.html">Drosophila Connectome</a></li>
-      <li><a href="mof.html">MOF 3D Explorer</a></li>
+      <li><a href="walkthrough.html">Walkthrough</a></li>
+      <li class="nav-item dropdown">
+        <button class="dropdown-toggle" style="color: var(--ink); border-bottom-color: var(--maroon);" aria-expanded="false" aria-haspopup="true">
+          Domains
+          <svg class="chevron-icon" viewBox="0 0 12 12" fill="none">
+            <path d="M2.5 4.5L6 8L9.5 4.5" stroke="currentColor"/>
+          </svg>
+        </button>
+        <div class="dropdown-menu">
+          <div class="dropdown-header">Interactive Benchmarks & Domain Suites</div>
+          <a href="molecular3d.html" class="dropdown-item">
+            <span class="dropdown-icon">🧬</span>
+            <div class="dropdown-content">
+              <span class="dropdown-title">3D Molecular Conformations</span>
+              <span class="dropdown-desc">Pharma conformer superposition via Kabsch SVD</span>
+            </div>
+          </a>
+          <a href="mapping.html" class="dropdown-item">
+            <span class="dropdown-icon">🕸️</span>
+            <div class="dropdown-content">
+              <span class="dropdown-title">Synthetic Relational Graphs</span>
+              <span class="dropdown-desc">Ultra-scale sweeps (ER, BA, WS, Regular to N=10⁶)</span>
+            </div>
+          </a>
+          <a href="imagesift.html" class="dropdown-item">
+            <span class="dropdown-icon">🖼️</span>
+            <div class="dropdown-content">
+              <span class="dropdown-title">Oxford Affine SIFT Keypoints</span>
+              <span class="dropdown-desc">Planar keypoint matching & Delaunay triangulation</span>
+            </div>
+          </a>
+          <a href="social.html" class="dropdown-item">
+            <span class="dropdown-icon">👥</span>
+            <div class="dropdown-content">
+              <span class="dropdown-title">Dynamic Social Networks</span>
+              <span class="dropdown-desc">SNAP CollegeMsg with Weisfeiler-Lehman (WL) tree prior</span>
+            </div>
+          </a>
+          <a href="connectome_explorer.html" class="dropdown-item">
+            <span class="dropdown-icon">🧠</span>
+            <div class="dropdown-content">
+              <span class="dropdown-title">Drosophila Whole-Brain Connectome</span>
+              <span class="dropdown-desc">Hemibrain vs FlyWire synaptic alignment (R²=0.94)</span>
+            </div>
+          </a>
+          <a href="mof.html" class="dropdown-item">
+            <span class="dropdown-icon">🔬</span>
+            <div class="dropdown-content">
+              <span class="dropdown-title">CoRE MOF 2019 Reticular Chemistry</span>
+              <span class="dropdown-desc">Continuous-to-discrete homotopy dynamics in crystal SBUs</span>
+            </div>
+          </a>
+          <div class="dropdown-divider"></div>
+          <a href="demo.html" class="dropdown-item dropdown-item-featured">
+            <span class="dropdown-icon">⚡</span>
+            <div class="dropdown-content">
+              <span class="dropdown-title">Live Terminal & Solver Workbench</span>
+              <span class="dropdown-desc">Interactive execution console & multi-algorithm comparisons</span>
+            </div>
+          </a>
+        </div>
+      </li>
       <li><a href="methodology.html">Methodology</a></li>
       <li><a href="docs.html">Documentation</a></li>
       <li><a href="progress.html">Progress</a></li>
@@ -2242,7 +2298,14 @@ function switchBenchmarkTab(tabKey) {
 
 function loadScalabilityBenchmark() {
   fetch('/api/benchmark_scalability')
-    .then(res => res.json())
+    .then(res => {
+      if (!res.ok) throw new Error('API offline');
+      return res.json();
+    })
+    .catch(() => {
+      // Fallback to static precomputed JSON (e.g. on Vercel deployment)
+      return fetch('scalability_sweep_data.json').then(r => r.json());
+    })
     .then(data => {
       scalabilityLoaded = true;
       renderScalabilityTable(data.sweep);
